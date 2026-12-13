@@ -1,5 +1,7 @@
 #pragma once
 #include <stdbool.h>
+#include "peripheral_drivers.h"
+#include "config.h"
 
 typedef struct{
 
@@ -19,7 +21,7 @@ typedef struct{
 } imuData_t;
 
 typedef struct{
-
+  bool gpioStates[ECUGPIO_MAX];
 } gpioData_t;
 
 typedef struct{
@@ -42,6 +44,14 @@ typedef enum{
 } ecu_state_e;
 
 typedef struct{
+  ecu_state_e state;
+  float throttle_percent;
+  float torque_request;
+  bool  apps_plausible;
+  bool  inverter_enable;
+} ecuState_t;
+
+typedef struct{
   //GPIO
   gpioData_t gpio;
   //ADC inputs
@@ -57,7 +67,7 @@ typedef struct{
   //IMU Data
   imuData_t imu;
   //ECU State
-  ecu_state_e ecuState;
+  ecuState_t ecuState;
 } ecuData_t;
 
 // create all data mutexes
@@ -86,5 +96,5 @@ bool getInverterData(inverterData_t* data);
 bool setImuData(imuData_t data);
 bool getImuData(imuData_t* data);
 
-bool setEcuState(ecu_state_e state);
-bool getEcuState(ecu_state_e* state);
+bool setEcuState(ecuState_t state);
+bool getEcuState(ecuState_t* state);
