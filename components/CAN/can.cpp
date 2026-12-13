@@ -51,6 +51,7 @@ void canRxTask(void* pvParameters){
         canBmsData.bmsState = state->mOBOPackStatus.bMSState;
         canBmsData.HVActive = state->mOBOPackStatus.gPIOHVACT;
         canBmsData.soc = state->mOBOPackStatus.sOC;
+        setBmsData(canBmsData);
       }
     }
   }

@@ -3,13 +3,11 @@
 #include "esp_log.h"
 #include "build_info.h"
 
+#include "throttle.h"
 #include "ecudata.h"
 #include "statemachine.h"
 #include "peripheral_drivers.h"
-<<<<<<< HEAD
 #include "driver/gpio.h"
-=======
->>>>>>> 0bfeeb2 (adc tests underway)
 #include "config.h"
 
 __attribute__((used, section(".rodata.build_info")))
@@ -26,6 +24,7 @@ void app_main() {
   isFrontEcu = gpio_get_level(PIN_FRONT_REAR);
   initEcuData();
 
+  // Driver init
   ESP_LOGI(TAG,"Initializing:");
   ESP_LOGI(TAG,"- I2C");
   i2c_init();
@@ -35,6 +34,8 @@ void app_main() {
   spi_init();
   ESP_LOGI(TAG,"- ADC");
   adc_init();
+  ESP_LOGI(TAG,"- NVS Flash");
+  pedals_init();
   uint16_t input;
   // main loop
   while(true){
