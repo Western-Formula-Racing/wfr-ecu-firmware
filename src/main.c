@@ -36,6 +36,7 @@ void app_main() {
   adc_init();
   ESP_LOGI(TAG,"- NVS Flash");
   pedals_init();
+  // start tasks 
   uint16_t input;
   // main loop
   while(true){

@@ -9,16 +9,17 @@
 
 #define ADC_TO_V(x) ((float)(x) * (4.096f / 65535.0f) * 1.25f)
 
-// Thresholds
+// Thresholds & Settings
 #define APPS_AGREEMENT_PERCENT 10
 #define BRAKE_RTD_THRESHOLD_V 0.2f
 #define RTD_HELD_THRESHOLD_S  3       // number of seconds of input for a valid RTD
 #define GPIO_DEBOUNCE_SAMPLES 5       // consecutive agreeing samples required to update a gpio value
 #define THROTTLE_THRESHOLD_PERCENT 10 // "driving" threshold for apps + brakes test.
 #define TORQUE_LIMIT_NM 20            // inverter torque limit
+#define RTD_HORN_DURATION_S 2         // seconds to enable the horn after successful RTD
 
 // RTOS-related defines
-#define TASK_INTERVAL_STATE_MS 100 // task interval in ms
+#define TASK_INTERVAL_STATE_MS 10 // task interval in ms
 #define TASK_INTERVAL_ADC_MS 10 // task interval in ms
 #define TASK_INTERVAL_GPIO_MS 5 // task interval in ms
 #define DATA_MUTEX_TAKE_TIMEOUT_MS 10 // max time to wait to take a data mutex

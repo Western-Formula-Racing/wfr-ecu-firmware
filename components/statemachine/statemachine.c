@@ -16,6 +16,8 @@ void stateTask(void* pvParameters){
   gpioData_t localGpioData;
   uint8_t rtdCycles = 0; // number of cycles RTD sequence has been OK for
   bool brakesPlausibilityFault = 0;
+  uint16_t horn_countdown_ms = 0;
+
   ecuState_t localStateData = {
     .throttle_percent = 0,
     .torque_request = 0,
@@ -69,7 +71,7 @@ void stateTask(void* pvParameters){
       }
       break;
       case(ECU_STATE_RTD):
-      // check for breaking out of RTD sequence, condition for this is if we ever drop out of HV active.
+      // check for breaking out of RTD sequence, condition for this is if we ever drop out of HV active, or if we have a CAN timeout or bus failure.
       if(localBmsData.HVActive == 0){
         localStateData.state = ECU_STATE_IDLE;
         localStateData.inverter_enable = 0;
@@ -78,7 +80,9 @@ void stateTask(void* pvParameters){
         // as long as we're in HV active:
         localStateData.inverter_enable = 1;
         if(localStateData.apps_plausible){
-          localStateData.torque_request = localStateData.throttle_percent * TORQUE_LIMIT_NM;
+          localStateData.torque_request = (localStateData.throttle_percent/100.f) * TORQUE_LIMIT_NM;
+        } else{
+          localStateData.torque_request = 0;
         }
       }
 
