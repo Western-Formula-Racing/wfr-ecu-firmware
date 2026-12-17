@@ -5,7 +5,7 @@
 #include "peripheral_drivers.h"
 
 #define ADC_SPI_MODE     1
-#define ADC_SPI_CLK_HZ   (2 * 1000 * 1000) // 2MHZ (10MHz sampled MISO a bit late; raise with input_delay_ns)
+#define ADC_SPI_CLK_HZ   (10 * 1000 * 1000) // 10MHZ
 
 static spi_device_handle_t adc1Handle;
 static spi_device_handle_t adc2Handle;
@@ -105,6 +105,29 @@ uint16_t adc_read_channel(uint8_t channel){
   spi_device_polling_transmit(handle, &selectChannel);
   spi_device_polling_transmit(handle, &readChannel);
   spi_device_release_bus(handle);
-  printf("Read bytes: %d %d %d %d",readChannel.rx_data[0],readChannel.rx_data[1],readChannel.rx_data[2],readChannel.rx_data[3]);
   return (readChannel.rx_data[2] << 8) | readChannel.rx_data[3];
+}
+
+// Burst read of one chip's first `count` channels. Each frame selects the next channel
+// while returning the previous one, so this takes count+1 frames instead of 2*count.
+static void adc_read_chip(spi_device_handle_t handle, float* voltages, uint8_t count){
+  spi_device_acquire_bus(handle, portMAX_DELAY);
+  for(uint8_t ch = 0; ch <= count; ch++){
+    spi_transaction_t t = {
+      .flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_USE_RXDATA,
+      .length = 32,
+      .tx_data = {(ch < count) ? MAN_CH_0 + 4 * ch : NOOP, 0x00, 0x00, 0x00},
+    };
+    ESP_ERROR_CHECK(spi_device_polling_transmit(handle, &t));
+    // the first frame only selects channel 0, its data is stale
+    if(ch > 0){
+      voltages[ch - 1] = ADC_TO_V((t.rx_data[2] << 8) | t.rx_data[3]);
+    }
+  }
+  spi_device_release_bus(handle);
+}
+
+void adc_read_all(float voltages[ADC_NUM_CHANNELS]){
+  adc_read_chip(adc1Handle, &voltages[0], 8);
+  adc_read_chip(adc2Handle, &voltages[8], ADC_NUM_CHANNELS - 8);
 }

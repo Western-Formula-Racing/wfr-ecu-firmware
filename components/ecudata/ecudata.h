@@ -25,11 +25,14 @@ typedef struct{
 } gpioData_t;
 
 typedef struct{
-
+  bool front_hsd[8];
+  bool rear_hsd[8]; // read-only on rear ECU, write-only on front ECU
 } hsdData_t;
 
 typedef struct{
   bool HVActive;
+  bool IMDState;
+  bool AMSState;
   float soc;
   int16_t bmsState;
 } bmsData_t;

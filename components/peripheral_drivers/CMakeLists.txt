@@ -5,6 +5,7 @@ idf_component_register(
         "hsd/hsd.c"
         "adc/adc.c"
         "gpio/gpio.c"
-    INCLUDE_DIRS "." "hsd" "adc" "gpio" "../../include"
+        "imu/imu.c"
+    INCLUDE_DIRS "." "hsd" "adc" "gpio" "imu" "../../include"
     REQUIRES esp_driver_gpio esp_driver_i2c esp_driver_spi
 )

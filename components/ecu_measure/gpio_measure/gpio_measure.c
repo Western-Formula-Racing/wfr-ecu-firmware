@@ -44,7 +44,7 @@ void gpioMeasureTask(void* pxParams){
     }
     // post local data to global data
     setGpioData(localData);
-    // wait until next cycle
+    // wait until next cycle  
     if( xTaskDelayUntil(&previous_wake,pdMS_TO_TICKS(TASK_INTERVAL_GPIO_MS)) == pdFALSE){
       ESP_LOGE(TAG, "Task Delayed!");
     }

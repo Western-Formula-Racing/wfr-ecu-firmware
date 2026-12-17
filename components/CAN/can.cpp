@@ -38,6 +38,7 @@ void canRxTask(void* pvParameters){
   CanStateCache* state = new CanStateCache();
   TickType_t lastSnapshot = xTaskGetTickCount();
   bmsData_t canBmsData;
+  hsdData_t canHsdData;
 
   while(true){
     gCanStack.can().receiveAnyAndUpdate(CAN_RX_TIMEOUT_MS);
@@ -46,12 +47,35 @@ void canRxTask(void* pvParameters){
     if((xTaskGetTickCount() - lastSnapshot) >= pdMS_TO_TICKS(TASK_INTERVAL_CAN_SNAPSHOT)){
       lastSnapshot = xTaskGetTickCount();
       *state = gCanStack.can().snapshot();
-      //copy bms data
-      if(getBmsData(&canBmsData)){
-        canBmsData.bmsState = state->mOBOPackStatus.bMSState;
-        canBmsData.HVActive = state->mOBOPackStatus.gPIOHVACT;
-        canBmsData.soc = state->mOBOPackStatus.sOC;
-        setBmsData(canBmsData);
+      // front ECU rx
+      if(isFrontEcu){
+        //copy bms data
+        if(getBmsData(&canBmsData)){
+          canBmsData.bmsState = state->mOBOPackStatus.bMSState;
+          canBmsData.HVActive = state->mOBOPackStatus.gPIOHVACT;
+          canBmsData.soc = state->mOBOPackStatus.sOC;
+          canBmsData.IMDState = state->mOBOPackStatus.gPIOIMD;
+          canBmsData.AMSState = state->mOBOPackStatus.gPIOAMS;
+          setBmsData(canBmsData);
+          //update dashboard lights
+          if(getHsdData(&canHsdData)){
+            canHsdData.front_hsd[HVPLIGHT_HSD_PIN] = canBmsData.HVActive;
+            canHsdData.front_hsd[IMDLIGHT_HSD_PIN] = !canBmsData.IMDState;
+            canHsdData.front_hsd[AMSLIGHT_HSD_PIN] = !canBmsData.AMSState;
+          }
+        }
+      } else{
+        // rear ECU rx
+        if(getHsdData(&canHsdData)){
+          canHsdData.rear_hsd[0] = state->vCUPDMRearCmd.rearCmdHSD1;
+          canHsdData.rear_hsd[1] = state->vCUPDMRearCmd.rearCmdHSD2;
+          canHsdData.rear_hsd[2] = state->vCUPDMRearCmd.rearCmdHSD3;
+          canHsdData.rear_hsd[3] = state->vCUPDMRearCmd.rearCmdHSD4;
+          canHsdData.rear_hsd[4] = state->vCUPDMRearCmd.rearCmdHSD5;
+          canHsdData.rear_hsd[5] = state->vCUPDMRearCmd.rearCmdHSD6;
+          canHsdData.rear_hsd[6] = state->vCUPDMRearCmd.rearCmdHSD7;
+          canHsdData.rear_hsd[7] = state->vCUPDMRearCmd.rearCmdHSD8;
+        }
       }
     }
   }
@@ -63,6 +87,7 @@ void canTxTask(void* pvParameters){
   adcData_t canAdcData;
   imuData_t canImuData;
   ecuState_t canStateData;
+  hsdData_t canHsdData;
   while(true){
     count++;
     // 10ms messages
@@ -156,8 +181,39 @@ void canTxTask(void* pvParameters){
           gCanStack.can().send(rs4msg);
         }
       }
+      if(getHsdData(&canHsdData) && isFrontEcu){
+        VCUPDMRearCmdMessage rearhsdcommand = {};
+        rearhsdcommand.rearCmdHSD1 = canHsdData.rear_hsd[0];
+        rearhsdcommand.rearCmdHSD2 = canHsdData.rear_hsd[1];
+        rearhsdcommand.rearCmdHSD3 = canHsdData.rear_hsd[2];
+        rearhsdcommand.rearCmdHSD4 = canHsdData.rear_hsd[3];
+        rearhsdcommand.rearCmdHSD5 = canHsdData.rear_hsd[4];
+        rearhsdcommand.rearCmdHSD6 = canHsdData.rear_hsd[5];
+        rearhsdcommand.rearCmdHSD7 = canHsdData.rear_hsd[6];
+        rearhsdcommand.rearCmdHSD8 = canHsdData.rear_hsd[7];
+        gCanStack.can().send(rearhsdcommand);
+      }
     }
     if(count >= 100) count = 0;
     vTaskDelayUntil(&previous_wake, pdMS_TO_TICKS(TASK_INTERVAL_CAN_TX));
   }
+}
+
+void startCanTasks(){
+  BaseType_t ok = xTaskCreate(canRxTask,
+              "can_rx",
+              4096,
+              NULL,
+              configMAX_PRIORITIES-CANRXTASK_PRIORITY,
+              NULL
+              );
+  ESP_ERROR_CHECK(ok == pdPASS ? ESP_OK:ESP_ERR_NO_MEM);
+  ok = xTaskCreate(canTxTask,
+              "can_tx",
+              4096,
+              NULL,
+              configMAX_PRIORITIES-CANTXTASK_PRIORITY,
+              NULL
+              );
+  ESP_ERROR_CHECK(ok == pdPASS ? ESP_OK:ESP_ERR_NO_MEM);
 }

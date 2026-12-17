@@ -3,5 +3,5 @@
 #include <stdbool.h>
 
 void hsd_init();
-void setHSDPin(uint8_t hsd_pin, bool value);
+void setAllHSD(uint8_t pinMask);
 uint8_t getHSDPins();

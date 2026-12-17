@@ -24,3 +24,25 @@ void startGpioTask(){
               );
   ESP_ERROR_CHECK(ok == pdPASS ? ESP_OK:ESP_ERR_NO_MEM);
 }
+
+void startImuTask(){
+  BaseType_t ok = xTaskCreate(imuMeasureTask,
+              "imu_measure",
+              2048,
+              NULL,
+              configMAX_PRIORITIES-IMUTASK_PRIORITY,
+              NULL
+              );
+  ESP_ERROR_CHECK(ok == pdPASS ? ESP_OK:ESP_ERR_NO_MEM);
+}
+
+void startHsdTask(){
+BaseType_t ok = xTaskCreate(hsd_task,
+              "gpio_measure",
+              2048,
+              NULL,
+              configMAX_PRIORITIES-HSDTASK_PRIORITY,
+              NULL
+              );
+  ESP_ERROR_CHECK(ok == pdPASS ? ESP_OK:ESP_ERR_NO_MEM);
+}

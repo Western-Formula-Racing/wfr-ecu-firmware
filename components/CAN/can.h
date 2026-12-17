@@ -14,6 +14,9 @@ void canRxTask(void* pvParameters);
 // TX task: periodically sends the messages this module (MODULE_ECU) owns.
 void canTxTask(void* pvParameters);
 
+// Creates the RX and TX tasks. Call once after can_init() succeeds.
+void startCanTasks(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1,5 +1,6 @@
 #include "hsd.h"
 #include "driver/i2c_master.h"
+#include "esp_log.h"
 
 // Technically, this is the driver for the GPIO expander, but that feeds the HSD directly, so we're referring to it as HSD
 // Driver for the MCP23008 GPIO Expander
@@ -7,6 +8,7 @@
 static i2c_master_bus_handle_t hsd_i2c_bus_handle;
 static i2c_master_dev_handle_t hsd_handle;
 static uint8_t outputs;
+static const char* TAG = "hsd";
 // MCP23008 Register addresses:
 enum hsdReg_e {
   IODIR,    // IO direction, 1 = input
@@ -31,51 +33,28 @@ void hsd_init(){
   };
   ESP_ERROR_CHECK(i2c_master_bus_add_device(hsd_i2c_bus_handle, &hsd_cfg, &hsd_handle));
 
-  uint8_t tx_data[] = {IODIR,0}; 
+  uint8_t tx_data[] = {IODIR,0};
   // set all pins to output
   i2c_master_transmit(hsd_handle, tx_data,sizeof(tx_data), -1);
 }
 
-void setHSDPin(uint8_t hsd_pin, bool value){
-  // mapping GPIO expander pin to HSD pin. Clear the bit first, then overwrite
-  switch(hsd_pin){
-    case 1:
-      outputs = outputs & (0xFF ^ (1 << 7));
-      outputs = outputs | (value << 7);
-      break;
-    case 2:
-      outputs = outputs & (0xFF ^ (1 << 6));
-      outputs = outputs | (value << 6);
-      break;
-    case 3:
-      outputs = outputs & (0xFF ^ (1 << 5));
-      outputs = outputs | (value << 5);
-      break;
-    case 4:
-      outputs = outputs & (0xFF ^ (1 << 4));
-      outputs = outputs | (value << 4);
-      break;
-    case 5:
-      outputs = outputs & (0xFF ^ (1 << 0));
-      outputs = outputs | (value << 0);
-      break;
-    case 6:
-      outputs = outputs & (0xFF ^ (1 << 3));
-      outputs = outputs | (value << 3);
-      break;
-    case 7:
-      outputs = outputs & (0xFF ^ (1 << 2));
-      outputs = outputs | (value << 2);
-      break;
-    case 8:
-      outputs = outputs & (0xFF ^ (1 << 1));
-      outputs = outputs | (value << 1);
-      break;
+uint8_t getHSDPins(){
+  uint8_t reg = OLAT;
+  uint8_t value;
+  esp_err_t err = i2c_master_transmit_receive(hsd_handle,&reg,sizeof(reg),&value,sizeof(value),10);
+  if(err != ESP_OK){
+    ESP_LOGE(TAG, "HSD i2c read failed!");
+  } else{
+    outputs = value;
   }
-  uint8_t tx_data2[] = {GPIO, outputs};
-  i2c_master_transmit(hsd_handle,tx_data2,sizeof(tx_data2),10);
+  // on a failed read this is the last value successfully read
+  return outputs;
 }
 
-uint8_t getHSDPins(){
-  return outputs;
+void setAllHSD(uint8_t pinMask){
+  uint8_t tx_data[] = {GPIO, pinMask};
+  esp_err_t err = i2c_master_transmit(hsd_handle,tx_data,sizeof(tx_data),10);
+  if(err != ESP_OK){
+    ESP_LOGE(TAG, "HSD i2c transmit failed!");
+  }
 }

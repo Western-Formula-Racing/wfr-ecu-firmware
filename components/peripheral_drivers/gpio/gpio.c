@@ -12,13 +12,13 @@ void gpio_init(){
   gpio_config_t gpioOutputs = {
     .mode = GPIO_MODE_INPUT_OUTPUT,
     .intr_type = GPIO_INTR_DISABLE,
-    .pin_bit_mask = (1ULL<<PIN_LED) | (1ULL<<PIN_5VIO_1) | (1ULL<<PIN_5VIO_2) | (1ULL<<PIN_5VIO_3),
+    .pin_bit_mask = (1ULL<<PIN_LED) | (1ULL<<PIN_5VIO_3),
   };
   gpio_config_t gpioInputs = {
     .mode = GPIO_MODE_INPUT,
     .intr_type = GPIO_INTR_DISABLE,
     .pull_up_en = GPIO_PULLUP_ENABLE,
-    .pin_bit_mask = (1ULL<<PIN_FRONT_REAR) | (1ULL<<PIN_TEST),
+    .pin_bit_mask = (1ULL<<PIN_FRONT_REAR) | (1ULL<<PIN_TEST) | (1ULL<<PIN_5VIO_1) | (1ULL<<PIN_5VIO_2),
   };
 
   ESP_LOGI(TAG,"Initializing GPIO Outputs");

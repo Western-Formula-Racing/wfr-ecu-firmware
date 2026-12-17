@@ -16,9 +16,7 @@ void adcMeasureTask(void* pxParams){
   TickType_t previous_wake = xTaskGetTickCount();
   while(1){
     // read ADCs convert to voltages
-    for(int i =0;i<ADC_NUM_CHANNELS;i++){
-      localData.adcVoltages[i] =  ADC_TO_V(adc_read_channel(i));
-    }
+    adc_read_all(localData.adcVoltages);
     // post local data to global data
     setAdcData(localData);
     // wait until next cycle

@@ -11,7 +11,7 @@
 
 // Thresholds & Settings
 #define APPS_AGREEMENT_PERCENT 10
-#define BRAKE_RTD_THRESHOLD_V 0.2f
+#define BRAKE_THRESHOLD_V 0.2f
 #define RTD_HELD_THRESHOLD_S  3       // number of seconds of input for a valid RTD
 #define GPIO_DEBOUNCE_SAMPLES 5       // consecutive agreeing samples required to update a gpio value
 #define THROTTLE_THRESHOLD_PERCENT 10 // "driving" threshold for apps + brakes test.
@@ -21,13 +21,18 @@
 // RTOS-related defines
 #define TASK_INTERVAL_STATE_MS 10 // task interval in ms
 #define TASK_INTERVAL_ADC_MS 10 // task interval in ms
+#define TASK_INTERVAL_HSD_MS 10 // task interval in ms
 #define TASK_INTERVAL_GPIO_MS 5 // task interval in ms
+#define TASK_INTERVAL_IMU_MS 10 // task interval in ms
 #define DATA_MUTEX_TAKE_TIMEOUT_MS 10 // max time to wait to take a data mutex
 #define CANRXTASK_PRIORITY  3
 #define CANTXTASK_PRIORITY  3
 #define STATETASK_PRIORITY  1
 #define ADCTASK_PRIORITY    2
+#define HSDTASK_PRIORITY    2
 #define GPIOTASK_PRIORITY   2
+#define IMUTASK_PRIORITY    2
+#define TELEMETRYTASK_PRIORITY 5
 
 // CAN stuff
 #define TASK_INTERVAL_CAN_TX 10 // CAN transmit period in ms
@@ -61,6 +66,13 @@
 #define PIN_ADC2_CS GPIO_NUM_42
 #define PIN_GYRO_CS GPIO_NUM_21
 #define PIN_ACCEL_CS GPIO_NUM_8
+
+#define HORN_HSD_PIN 0
+#define AMSLIGHT_HSD_PIN 0
+#define IMDLIGHT_HSD_PIN 0
+#define RTDLIGHT_HSD_PIN 0
+#define HVPLIGHT_HSD_PIN 0
+#define BRAKELIGHT_HSD_PIN 0
 
 // global variables
 extern bool isFrontEcu;
