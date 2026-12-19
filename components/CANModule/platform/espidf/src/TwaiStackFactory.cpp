@@ -11,11 +11,16 @@
 
 extern "C" {
 #include "esp_err.h"
+#include "esp_log.h"
 #include "esp_twai_onchip.h"
 #include "hal/gpio_types.h"
 }
 
+#include "can_gen/CanRegistry.hpp"
+
 namespace {
+constexpr const char* TAG = "TwaiStackFactory";
+
 bool enableTwaiNode(void* nativeHandle) {
     if (nativeHandle == nullptr) {
         return false;
@@ -45,6 +50,54 @@ void cleanupTwaiNode(void* nativeHandle) {
 
     (void)twai_node_disable(nodeHandle);
     (void)twai_node_delete(nodeHandle);
+}
+
+// Programs the controller's single mask filter so it accepts (at least) the
+// whitelisted IDs. A mask filter can only describe "these bits must match", so
+// it accepts a superset of the list; CanInterface's exact software filter
+// removes the extras. If the list mixes 11-bit and 29-bit IDs, one mask filter
+// cannot express that, so the hardware stays open and only the software filter
+// applies.
+bool configureHardwareFilter(twai_node_handle_t node, const CanRxFilter& filter) {
+    bool haveStd = false;
+    bool haveExt = false;
+    uint32_t andAll = 0xFFFFFFFFu;
+    uint32_t orAll = 0;
+
+    for (std::size_t i = 0; i < filter.count; i++) {
+        const MessageDefinition* def = getMessageDefinition(filter.ids[i]);
+        if (def == nullptr) {
+            continue;
+        }
+        if (def->extended) {
+            haveExt = true;
+        } else {
+            haveStd = true;
+        }
+        andAll &= def->canId;
+        orAll |= def->canId;
+    }
+
+    if (!haveStd && !haveExt) {
+        return true;
+    }
+    if (haveStd && haveExt) {
+        ESP_LOGW(TAG, "RX filter mixes standard and extended IDs: using software filter only");
+        return true;
+    }
+
+    const uint32_t idBits = haveExt ? 0x1FFFFFFFu : 0x7FFu;
+    twai_mask_filter_config_t cfg = {};
+    cfg.mask = ~(andAll ^ orAll) & idBits;   // bits identical in every wanted ID must match
+    cfg.id = andAll & cfg.mask;
+    cfg.is_ext = haveExt ? 1 : 0;
+
+    const esp_err_t err = twai_node_config_mask_filter(node, 0, &cfg);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to configure hardware RX filter: %d", static_cast<int>(err));
+        return false;
+    }
+    return true;
 }
 }  // namespace
 
@@ -86,6 +139,12 @@ CanStack createEspTwaiStack(const CanStackConfig& config) {
         return CanStack{};
     }
 
+    // Hardware acceptance filter: must be set while the node is still disabled.
+    if (config.rxFilter.count > 0 && !configureHardwareFilter(nodeHandle, config.rxFilter)) {
+        cleanupTwaiNode(nodeHandle);
+        return CanStack{};
+    }
+
     auto driver = std::make_unique<TwaiDriver>(nodeHandle, config.rxQueueDepth);
     if (!driver) {
         cleanupTwaiNode(nodeHandle);
@@ -110,6 +169,9 @@ CanStack createEspTwaiStack(const CanStackConfig& config) {
         return CanStack{};
     }
 
+    // Exact software filter (also drops the extras a mask filter lets through).
+    can->setRxFilter(config.rxFilter.ids, config.rxFilter.count);
+
     std::unique_ptr<ICanDriver> driverPtr(std::move(driver));
     std::unique_ptr<ICanMutex>  mutexPtr(std::move(mutex));
     std::unique_ptr<IClock>     clockPtr(std::move(clock));
@@ -124,4 +186,17 @@ CanStack createEspTwaiStack(const CanStackConfig& config) {
         &disableTwaiNode,
         &cleanupTwaiNode
     );
+}
+TwaiDriver* getTwaiDriver(CanStack& stack) {
+    if (!stack.isValid() || stack.config().platform != CanPlatform::EspTwai) {
+        return nullptr;
+    }
+    return static_cast<TwaiDriver*>(&stack.driver());
+}
+
+twai_node_handle_t getTwaiNode(CanStack& stack) {
+    if (!stack.isValid() || stack.config().platform != CanPlatform::EspTwai) {
+        return nullptr;
+    }
+    return static_cast<twai_node_handle_t>(stack.nativeHandle());
 }

@@ -3,12 +3,15 @@
 #include "driver/spi_master.h"
 #include "config.h"
 #include "peripheral_drivers.h"
+#include "esp_log.h"
 
 #define ADC_SPI_MODE     1
 #define ADC_SPI_CLK_HZ   (10 * 1000 * 1000) // 10MHZ
 
 static spi_device_handle_t adc1Handle;
 static spi_device_handle_t adc2Handle;
+
+static const char* TAG = "adc";
 
 enum adcCommandRegisterMSB{
   NOOP      = 0x0,
@@ -75,8 +78,8 @@ void adc_init(){
 
   // set every channel on both chips to 0-5.12V
   for(uint8_t ch = 0; ch < 8; ch++){
-    adc_write_reg(adc1Handle, CH0_INPUTRANGE + ch, RANGE_0_5V12);
-    adc_write_reg(adc2Handle, CH0_INPUTRANGE + ch, RANGE_0_5V12);
+    adc_write_reg(adc1Handle, CH0_INPUTRANGE + ch, RANGE_0_10V24);
+    adc_write_reg(adc2Handle, CH0_INPUTRANGE + ch, RANGE_0_10V24);
   }
 
 }

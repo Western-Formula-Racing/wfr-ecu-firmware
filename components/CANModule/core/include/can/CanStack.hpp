@@ -66,6 +66,23 @@ public:
     const CanInterface& can() const;
 
     /**
+     * @brief Access the platform driver (e.g. TwaiDriver on ESP32).
+     *
+     * Caller must ensure isValid() is true. For the ESP32 TWAI backend use
+     * getTwaiDriver() (TwaiStackFactory.hpp) to get it as a TwaiDriver.
+     */
+    ICanDriver& driver();
+    const ICanDriver& driver() const;
+
+    /**
+     * @brief Raw platform handle (twai_node_handle_t on ESP32), or nullptr.
+     *
+     * For platform calls the stack does not wrap, e.g. twai_node_get_info().
+     * Prefer getTwaiNode() (TwaiStackFactory.hpp) for the typed handle.
+     */
+    void* nativeHandle() const;
+
+    /**
      * @brief Access the config used to create this stack.
      */
     const CanStackConfig& config() const;

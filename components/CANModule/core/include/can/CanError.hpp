@@ -13,5 +13,5 @@ enum class CanError : uint8_t {
     UnknownMessage,  ///< Message ID not found in registry.
     NotAllowed,      ///< This module is not the owner of the message.
     InvalidFrame,    ///< Frame ID, DLC, or extended flag does not match registry.
-    DriverError,     ///< Driver rejected the frame (e.g. bus-off, queue full).
+    DriverError,     ///< Frame wasn't sent (e.g. not ACKed, bus-off, TX timeout).
 };

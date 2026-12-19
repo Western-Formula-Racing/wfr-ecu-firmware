@@ -10,6 +10,7 @@
 #include "driver/gpio.h"
 #include "config.h"
 #include "telemetry.h"
+#include "can.h"
 
 __attribute__((used, section(".rodata.build_info")))
 const char build_info[] = "BUILDINFO|" BUILD_ID "|" BUILD_USER "|" BUILD_HOST "|" BUILD_TIME;
@@ -47,17 +48,21 @@ void app_main() {
     pedals_init();
   }
   // start tasks
-  //ESP_LOGI(TAG, "Starting Tasks:");
+  ESP_LOGI(TAG, "Starting Tasks:");
   ESP_LOGI(TAG, "- ADC Task");
   startAdcTask();
   ESP_LOGI(TAG, "- GPIO Task");
   startGpioTask();
   ESP_LOGI(TAG, "- IMU Task");
   startImuTask();
-  //ESP_LOGI(TAG, "- HSD Task");
-  //startHsdTask();
+  ESP_LOGI(TAG, "- HSD Task");
+  startHsdTask();
   ESP_LOGI(TAG, "- CAN Task");
-  startCanTask();
+  if(can_init()){
+    startCanTasks();
+  } else{
+    ESP_LOGE(TAG, "CAN Failed to start!");
+  }
   if(isFrontEcu){
     ESP_LOGI(TAG, "- State Task");
     startStateTask();
@@ -69,7 +74,7 @@ void app_main() {
     ESP_LOGI(TAG,"heartbeat.");
     vTaskDelay(pdMS_TO_TICKS(500));
     gpio_set_level(PIN_LED,1);
-    vTaskDelay(pdMS_TO_TICKS(10));
+    vTaskDelay(pdMS_TO_TICKS(500));
     gpio_set_level(PIN_LED,0);
   }
 }

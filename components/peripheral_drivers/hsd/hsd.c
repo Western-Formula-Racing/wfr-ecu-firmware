@@ -27,7 +27,7 @@ enum hsdReg_e {
 void hsd_init(){
   i2c_master_get_bus_handle(I2C_NUM_0,&hsd_i2c_bus_handle);
   i2c_device_config_t hsd_cfg = {
-    .dev_addr_length = 7,
+    .dev_addr_length = I2C_ADDR_BIT_LEN_7,
     .device_address = 0b0100000,
     .scl_speed_hz = 100 * 1000,
   };
@@ -55,6 +55,6 @@ void setAllHSD(uint8_t pinMask){
   uint8_t tx_data[] = {GPIO, pinMask};
   esp_err_t err = i2c_master_transmit(hsd_handle,tx_data,sizeof(tx_data),10);
   if(err != ESP_OK){
-    ESP_LOGE(TAG, "HSD i2c transmit failed!");
+    ESP_LOGE(TAG, "HSD i2c transmit failed! Error %d",err);
   }
 }

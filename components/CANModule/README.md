@@ -25,6 +25,7 @@ The user-facing entry point is `CanStack`, which wires everything together. You 
 ## Prerequisites
 
 - ESP-IDF v6.0+
+- `CONFIG_TWAI_ISR_CACHE_SAFE=y` in `sdkconfig` (see [Required sdkconfig](#required-sdkconfig))
 - Python 3.10+ (for code generation)
 - PyYAML (`pip install pyyaml`)
 - A DBC file describing your vehicle CAN network
@@ -168,8 +169,9 @@ void initCan() {
 | `rxPin` | `-1` | GPIO pin for CAN RX |
 | `bitrate` | `500000` | Bus bitrate in bits/second |
 | `rxQueueDepth` | `32` | RX frame queue depth |
-| `espidf.txQueueDepth` | `5` | TX hardware queue depth |
-| `espidf.failRetryCount` | `1` | TX retry count on failure |
+| `rxFilter` | empty | Whitelist of messages to receive; empty accepts everything (see [RX filtering](#rx-filtering)) |
+| `espidf.txQueueDepth` | `5` | ESP-IDF TX queue depth. The driver keeps one frame in flight at a time, so values above 1 aren't used |
+| `espidf.failRetryCount` | `-1` | `-1` retransmits until sent (standard CAN). Any other value sends single-shot on the ESP32-S3: no retry after a bus error or lost arbitration |
 | `espidf.busOffIndicatorPin` | `-1` | Optional GPIO for bus-off indicator |
 | `espidf.enableListenOnly` | `false` | Monitor-only mode, no TX |
 
@@ -191,6 +193,57 @@ void rxTask(void* arg) {
 // In your app_main or init:
 xTaskCreate(rxTask, "can_rx", 4096, nullptr, 5, nullptr);
 ```
+
+---
+
+### RX filtering
+
+*Added in this fork.* Give the stack a whitelist and every frame that is not on it is dropped. An empty filter (the default) accepts everything.
+
+```cpp
+CanStackConfig config;
+// ...pins, bitrate, module...
+config.rxFilter.add(CanMessageId::CAN_MSG_M165_MOTOR_POSITION_INFO);
+config.rxFilter.add(CanMessageId::CAN_MSG_M167_VOLTAGE_INFO);
+gCanStack = CanStack::create(config);
+```
+
+The filter works in two layers:
+
+1. **Hardware (at init):** `createEspTwaiStack()` programs the TWAI controller's mask filter before the node is enabled. A mask filter can only say "these bits must match", so it lets through a superset of your list. If the list mixes 11-bit and 29-bit IDs, one mask filter cannot express that, so the hardware stays open and a warning is logged.
+2. **Software (every received frame):** `CanInterface` checks each frame against the exact list. A dropped frame is not decoded, does not touch the state cache, does not fire the RX callback, and `receiveAnyAndUpdate()` / `receiveRaw()` return `false` for it. Frames that are not in the DBC registry are dropped too.
+
+The software filter can also be changed at runtime (takes the CAN mutex):
+
+```cpp
+CanMessageId wanted[] = { CanMessageId::CAN_MSG_VCU_PDM_REAR_CMD };
+gCanStack.can().setRxFilter(wanted, 1);
+gCanStack.can().clearRxFilter();           // accept everything again
+```
+
+The hardware filter can only be set at creation. Up to `CanRxFilter::kMaxEntries` (64) messages fit in `config.rxFilter`.
+
+---
+
+### RX callback
+
+*Added in this fork.* Register one function to run whenever a frame is accepted and decoded.
+
+```cpp
+static void onCanFrame(const CanFrame& frame, void* ctx) {
+    if (frame.id == 2012 && !frame.extended) {   // or look the ID up in the registry
+        // react to the message
+    }
+}
+
+gCanStack.can().setRxCallback(onCanFrame, /*ctx=*/nullptr);
+gCanStack.can().setRxCallback(nullptr);          // remove it
+```
+
+- It runs in the task that calls `receiveAnyAndUpdate()` (the RX task), **not** in an ISR, after the cache is updated and with no CAN lock held. It can use mutexes, call `snapshot()` or `send()`.
+- Keep it short: the next frame is not read until it returns.
+- Only frames that passed the RX filter and were decoded trigger it.
+- Only one callback is stored; setting another replaces it.
 
 ---
 
@@ -261,7 +314,7 @@ if (err != CanError::Ok) {
 | `NotAllowed` | This module does not own this message |
 | `UnknownMessage` | Message ID not found in the registry |
 | `InvalidFrame` | DLC or ID mismatch against the registry |
-| `DriverError` | Driver rejected the frame (bus-off, queue full, etc.) |
+| `DriverError` | Frame wasn't sent: not ACKed, bus error, bus-off, TX timeout, or the previous frame is still in flight |
 
 ---
 
@@ -288,7 +341,7 @@ if (err != CanError::Ok) {
 
 - **One RX task** calls `receiveAnyAndUpdate()` exclusively
 - **All other tasks** read via `snapshot()` — never touch the cache directly
-- **TX tasks** call `send<T>()` from any task context
+- **TX tasks** call `send<T>()` from any task context. Sends are serialized by the driver's own lock (not the state-cache mutex), so concurrent senders wait for each other: normally about 0.25 ms per 8-byte frame at 500 kbit/s, and at most the TX timeout (50 ms default) during a bus fault. `send()` returns `Ok` only once the frame is ACKed.
 
 ---
 
@@ -330,15 +383,47 @@ You never encode or decode manually. The library handles all bit packing, scalin
 The driver tracks bus health counters accessible via the `TwaiDriver`:
 
 ```cpp
-// Access the driver through the stack (cast required)
-auto& driver = static_cast<TwaiDriver&>(gCanStack.driver());
-
-uint32_t dropped  = driver.getDroppedCount();  // RX frames lost (queue overflow)
-uint32_t errors   = driver.getErrorCount();    // RX extraction errors
-uint32_t busOffs  = driver.getBusOffCount();   // Bus-off events (auto-recovery attempted)
+TwaiDriver* driver = getTwaiDriver(gCanStack);   // nullptr if the stack is invalid
+if (driver) {
+    uint32_t dropped  = driver->getDroppedCount();  // RX frames lost (queue overflow)
+    uint32_t errors   = driver->getErrorCount();    // RX extraction errors
+    uint32_t busOffs  = driver->getBusOffCount();   // Bus-off events (auto-recovery attempted)
+    uint32_t recFails = driver->getRecoveryFailCount();  // Recoveries that couldn't be started
+    uint32_t txFails  = driver->getTxFailCount();        // transmit() calls that returned false
+}
 ```
 
-Bus-off recovery is automatic — when detected via the `on_state_change` callback, `twai_node_recover()` is called immediately and `busOffCount_` is incremented. Monitor `getBusOffCount()` from your fault logger.
+### Accessing the ESP32 TWAI driver and node
+
+*Added in this fork.* The stack exposes its internals so you can use ESP-IDF calls it does not wrap:
+
+| Call | Returns |
+|---|---|
+| `gCanStack.driver()` | `ICanDriver&` (platform-independent) |
+| `getTwaiDriver(gCanStack)` | `TwaiDriver*`: counters, `transmit()`, `receive()`; `nullptr` if invalid or not EspTwai |
+| `gCanStack.nativeHandle()` | raw `void*` platform handle |
+| `getTwaiNode(gCanStack)` | `twai_node_handle_t` for `esp_twai.h` calls; `nullptr` if invalid or not EspTwai |
+
+```cpp
+twai_node_status_t status;
+twai_node_record_t record;
+twai_node_get_info(getTwaiNode(gCanStack), &status, &record);   // node state, TEC/REC, bus errors
+```
+
+Do not call `twai_node_delete()` on the handle yourself: the stack owns it and frees it in its destructor.
+
+Bus-off recovery is automatic. The `on_state_change` callback counts the bus-off and queues recovery on the FreeRTOS timer task, which calls `twai_node_recover()` and logs a warning. `twai_node_recover()` isn't safe to call from an interrupt, so it never runs in the callback. Recovery runs once no task above `CONFIG_FREERTOS_TIMER_TASK_PRIORITY` (default 1) is ready to run. Monitor `getBusOffCount()` and `getRecoveryFailCount()` from your fault logger; a non-zero recovery-fail count means the node may still be bus-off.
+
+### Required sdkconfig
+
+```
+CONFIG_TWAI_ISR_CACHE_SAFE=y
+CONFIG_FREERTOS_USE_TIMERS=y   # ESP-IDF default
+```
+
+- **`CONFIG_TWAI_ISR_CACHE_SAFE`**: lets the TWAI interrupt run while flash is busy (NVS writes, OTA, logging to a flash filesystem). Without it, frames that overflow the controller's RX FIFO during a flash write are discarded by ESP-IDF without being counted. The driver's callbacks are in IRAM to support this. `init()` logs a warning if it's off.
+- **`CONFIG_FREERTOS_USE_TIMERS`**: bus-off recovery runs on the FreeRTOS timer task. The build fails if it's off.
+- With cache-safe mode on, the `TwaiDriver` object must be in internal RAM, not PSRAM. `init()` returns `false` otherwise.
 
 ---
 
@@ -361,7 +446,7 @@ The `CanStack`, `CanInterface`, `CanStateCache`, and all generated code remain u
 |---|---|---|
 | `core/include/can/CanInterface.hpp` | Core | High-level send/receive/snapshot API |
 | `core/include/can/CanStack.hpp` | Core | Top-level user-facing stack object |
-| `core/include/can/CanStackConfig.hpp` | Core | Hardware-agnostic configuration struct |
+| `core/include/can/CanStackConfig.hpp` | Core | Hardware-agnostic configuration struct, `CanRxFilter` |
 | `core/include/can/CanError.hpp` | Core | Send error codes |
 | `core/include/can/ICanDriver.hpp` | Core | Driver interface |
 | `core/include/can/ICanMutex.hpp` | Core | Mutex interface |
@@ -373,5 +458,16 @@ The `CanStack`, `CanInterface`, `CanStateCache`, and all generated code remain u
 | `platform/espidf/include/can_platform/TwaiDriver.hpp` | Platform | ESP32 TWAI driver |
 | `platform/espidf/include/can_platform/TwaiStackFactory.hpp` | Platform | ESP32 stack factory |
 | `core/include/WFRCanModule.hpp` | Convenience | Single include for everything |
+
+---
+
+## Changes in this fork
+
+| Change | Where |
+|---|---|
+| RX whitelist filter: hardware mask filter at init plus an exact software filter on every received frame (`CanRxFilter`, `CanStackConfig::rxFilter`, `CanInterface::setRxFilter()` / `clearRxFilter()`) | `CanStackConfig.hpp`, `CanInterface.hpp/.cpp`, `TwaiStackFactory.cpp` |
+| Expose the TWAI driver and node (`CanStack::driver()`, `CanStack::nativeHandle()`, `getTwaiDriver()`, `getTwaiNode()`); `WFRCanModule.hpp` now includes `TwaiDriver.hpp` | `CanStack.hpp/.cpp`, `TwaiStackFactory.hpp/.cpp`, `WFRCanModule.hpp` |
+| RX callback (`CanInterface::setRxCallback()`, `CanRxCallback`) fired after the cache update for each accepted, decoded frame | `CanInterface.hpp/.cpp` |
+| `receiveRaw()` now also applies the RX filter | `CanInterface.cpp` |
 | `scripts/generate_can.py` | Tooling | DBC → C++ code generator |
 | `config/ownership.yaml` | Config | Message ownership mapping |

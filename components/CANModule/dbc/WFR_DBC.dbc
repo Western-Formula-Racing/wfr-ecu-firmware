@@ -33,10 +33,10 @@ NS_ :
 
 BS_:
 
-BU_: INV FRONT_ECU ELCON MOBO BASESTATION STRWHEL DEBUG REAR_ECU
+BU_: INV VCU ELCON MOBO BASESTATION STRWHEL DEBUG
 
 
-BO_ 2012 VCU_PDM_Rear_cmd: 8 FRONT_ECU
+BO_ 2012 VCU_PDM_Rear_cmd: 8 VCU
  SG_ Rear_Cmd_HSD1 : 0|8@1+ (1,0) [0|1] ""  INV
  SG_ Rear_Cmd_HSD2 : 8|8@1+ (1,0) [0|1] ""  INV
  SG_ Rear_Cmd_HSD3 : 16|8@1+ (1,0) [0|1] ""  INV
@@ -47,27 +47,27 @@ BO_ 2012 VCU_PDM_Rear_cmd: 8 FRONT_ECU
  SG_ Rear_Cmd_HSD8 : 56|8@1+ (1,0) [0|1] ""  INV
 
 BO_ 173 M173_Modulation_And_Flux_Info: 8 INV
- SG_ INV_Iq_Command : 48|16@1- (0.1,0) [-3276.8|3276.7] "current:A"  FRONT_ECU
- SG_ INV_Id_Command : 32|16@1- (0.1,0) [-3276.8|3276.7] "current:A"  FRONT_ECU
- SG_ INV_Flux_Weakening_Output : 16|16@1- (0.1,0) [-3276.8|3276.7] "current:A"  FRONT_ECU
- SG_ INV_Modulation_Index : 0|16@1- (0.0001,0) [-3.2768|3.2767] ""  FRONT_ECU
+ SG_ INV_Iq_Command : 48|16@1- (0.1,0) [-3276.8|3276.7] "current:A"  VCU
+ SG_ INV_Id_Command : 32|16@1- (0.1,0) [-3276.8|3276.7] "current:A"  VCU
+ SG_ INV_Flux_Weakening_Output : 16|16@1- (0.1,0) [-3276.8|3276.7] "current:A"  VCU
+ SG_ INV_Modulation_Index : 0|16@1- (0.0001,0) [-3.2768|3.2767] ""  VCU
 
 BO_ 172 M172_Torque_And_Timer_Info: 8 INV
- SG_ INV_Power_On_Timer : 32|32@1+ (0.003,0) [0|12884800] "time:second"  FRONT_ECU
- SG_ INV_Torque_Feedback : 16|16@1- (0.1,0) [-3276.8|3276.7] "torque:N.m"  FRONT_ECU
- SG_ INV_Commanded_Torque : 0|16@1- (0.1,0) [-3276.8|3276.7] "torque:N.m"  FRONT_ECU
+ SG_ INV_Power_On_Timer : 32|32@1+ (0.003,0) [0|12884800] "time:second"  VCU
+ SG_ INV_Torque_Feedback : 16|16@1- (0.1,0) [-3276.8|3276.7] "torque:N.m"  VCU
+ SG_ INV_Commanded_Torque : 0|16@1- (0.1,0) [-3276.8|3276.7] "torque:N.m"  VCU
 
 BO_ 194 M194_Read_Write_Param_Response: 8 INV
- SG_ INV_Parameter_Response_Write_OK : 16|1@1+ (1,0) [0|1] ""  FRONT_ECU
- SG_ INV_Parameter_Response_Data : 32|16@1- (1,0) [-32768|32767] ""  FRONT_ECU
- SG_ INV_Parameter_Response_Addr : 0|16@1+ (1,0) [0|65535] ""  FRONT_ECU
+ SG_ INV_Parameter_Response_Write_OK : 16|1@1+ (1,0) [0|1] ""  VCU
+ SG_ INV_Parameter_Response_Data : 32|16@1- (1,0) [-32768|32767] ""  VCU
+ SG_ INV_Parameter_Response_Addr : 0|16@1+ (1,0) [0|65535] ""  VCU
 
-BO_ 193 M193_Read_Write_Param_Command: 8 FRONT_ECU
+BO_ 193 M193_Read_Write_Param_Command: 8 VCU
  SG_ VCU_INV_Parameter_Data : 32|16@1- (1,0) [-32768|32767] ""  INV
  SG_ VCU_INV_Parameter_RW_Command : 16|1@1+ (1,0) [0|1] ""  INV
  SG_ VCU_INV_Parameter_Address : 0|16@1+ (1,0) [0|65535] ""  INV
 
-BO_ 192 M192_Command_Message: 8 FRONT_ECU
+BO_ 192 M192_Command_Message: 8 VCU
  SG_ VCU_INV_Inverter_Enable : 40|1@1+ (1,0) [0|1] ""  INV
  SG_ VCU_INV_Direction_Command : 32|1@1+ (1,0) [0|1] ""  INV
  SG_ VCU_INV_Speed_Command : 16|16@1- (1,0) [-32768|32767] "angular_speed:rpm"  INV
@@ -214,7 +214,7 @@ BO_ 176 M176_Fast_Info: 8 INV
  SG_ INV_Fast_Motor_Speed : 32|16@1- (1,0) [-32768|32767] "angular_speed:rpm" Vector__XXX
  SG_ INV_Fast_DC_Bus_Voltage : 48|16@1- (0.1,0) [-3276.8|3276.7] "voltage:V" Vector__XXX
 
-BO_ 2000 VCU_Pedal_Info: 8 FRONT_ECU
+BO_ 2000 VCU_Pedal_Info: 8 VCU
  SG_ sensorPlausibility : 0|1@1+ (1,0) [0|1] "" Vector__XXX
  SG_ sensor1Position : 16|8@1+ (1,0) [0|100] "" Vector__XXX
  SG_ sensor2Position : 24|8@1+ (1,0) [0|100] "" Vector__XXX
@@ -222,7 +222,7 @@ BO_ 2000 VCU_Pedal_Info: 8 FRONT_ECU
  SG_ brakePressure1Signal : 32|16@1+ (0.01,0) [0|5] "" Vector__XXX
  SG_ brakePressure2Signal : 48|16@1+ (0.01,0) [0|5] "" Vector__XXX
 
-BO_ 2001 VCU_PDM_Front: 8 FRONT_ECU
+BO_ 2001 VCU_PDM_Front: 8 VCU
  SG_ Front_HSD1 : 0|1@1+ (1,0) [0|1] "" Vector__XXX
  SG_ Front_HSD2 : 1|1@1+ (1,0) [0|1] "" Vector__XXX
  SG_ Front_HSD3 : 2|1@1+ (1,0) [0|1] "" Vector__XXX
@@ -232,13 +232,13 @@ BO_ 2001 VCU_PDM_Front: 8 FRONT_ECU
  SG_ Front_HSD7 : 6|1@1+ (1,0) [0|1] "" Vector__XXX
  SG_ Front_HSD8 : 7|1@1+ (1,0) [0|1] "" Vector__XXX
 
-BO_ 2002 VCU_State_Info: 8 REAR_ECU
+BO_ 2002 VCU_State_Info: 8 VCU
  SG_ State : 8|8@1+ (1,0) [0|6] "" Vector__XXX
  SG_ RTD_Button : 0|1@1+ (1,0) [0|1] "" Vector__XXX
  SG_ Throttle : 16|8@1+ (0.01,0) [0|100] "" Vector__XXX
  SG_ Brake_Percent : 24|16@1+ (0.01,0) [0|100] "" Vector__XXX
 
-BO_ 2004 VCU_PDM_Rear: 8 REAR_ECU
+BO_ 2004 VCU_PDM_Rear: 8 VCU
  SG_ Rear_HSD1 : 0|1@1+ (1,0) [0|1] "" Vector__XXX
  SG_ Rear_HSD2 : 1|1@1+ (1,0) [0|1] "" Vector__XXX
  SG_ Rear_HSD3 : 2|1@1+ (1,0) [0|1] "" Vector__XXX
@@ -246,7 +246,7 @@ BO_ 2004 VCU_PDM_Rear: 8 REAR_ECU
  SG_ Rear_HSD5 : 4|1@1+ (1,0) [0|1] "" Vector__XXX
  SG_ Rear_HSD6 : 5|1@1+ (1,0) [0|1] "" Vector__XXX
  SG_ Rear_HSD7 : 6|1@1+ (1,0) [0|1] "" Vector__XXX
- SG_ Rear_HSD8 : 7|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Rear_HSD8 : 7|1@1+ (1,0) [0|65] "V" Vector__XXX
 
 BO_ 177 M177_Torque_Capability: 8 INV
  SG_ INV_Torque_Capability : 0|16@1+ (0.1,0) [0|65] "V" Vector__XXX
@@ -265,49 +265,49 @@ BO_ 2566869221 ELCON_STATUS: 8 ELCON
  SG_ Starting_state : 35|1@1+ (1,0) [0|0] "" Vector__XXX
  SG_ Communication_state : 36|1@1+ (1,0) [0|0] "" Vector__XXX
 
-BO_ 2014 VCU_Front_Sensors_1: 8 FRONT_ECU
+BO_ 2014 VCU_Front_Sensors_1: 8 VCU
  SG_ Front_A1 : 0|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A2 : 16|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A3 : 32|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A4 : 48|16@1+ (0.01,0) [0|5] "V" Vector__XXX
 
-BO_ 2015 VCU_Front_Sensors_2: 8 FRONT_ECU
+BO_ 2015 VCU_Front_Sensors_2: 8 VCU
  SG_ Front_A5 : 0|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A6 : 16|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A7 : 32|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A8 : 48|16@1+ (0.01,0) [0|5] "V" Vector__XXX
 
-BO_ 2016 VCU_Front_Sensors_3: 8 FRONT_ECU
+BO_ 2016 VCU_Front_Sensors_3: 8 VCU
  SG_ Front_A9 : 0|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A10 : 16|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A11 : 32|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A12 : 48|16@1+ (0.01,0) [0|5] "V" Vector__XXX
 
-BO_ 2017 VCU_Front_Sensors_4: 8 FRONT_ECU
+BO_ 2017 VCU_Front_Sensors_4: 8 VCU
  SG_ Front_A13 : 0|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A14 : 16|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A15 : 32|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Front_A16 : 48|16@1+ (0.01,0) [0|5] "V" Vector__XXX
 
-BO_ 2018 VCU_Rear_Sensors_1: 8 REAR_ECU
+BO_ 2018 VCU_Rear_Sensors_1: 8 VCU
  SG_ Rear_A1 : 0|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A2 : 16|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A3 : 32|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A4 : 48|16@1+ (0.01,0) [0|5] "V" Vector__XXX
 
-BO_ 2019 VCU_Rear_Sensors_2: 8 REAR_ECU
+BO_ 2019 VCU_Rear_Sensors_2: 8 VCU
  SG_ Rear_A5 : 0|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A6 : 16|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A7 : 32|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A8 : 48|16@1+ (0.01,0) [0|5] "V" Vector__XXX
 
-BO_ 2020 VCU_Rear_Sensors_3: 8 REAR_ECU
+BO_ 2020 VCU_Rear_Sensors_3: 8 VCU
  SG_ Rear_A9 : 0|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A10 : 16|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A11 : 32|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A12 : 48|16@1+ (0.01,0) [0|5] "V" Vector__XXX
 
-BO_ 2021 VCU_Rear_Sensors_4: 8 REAR_ECU
+BO_ 2021 VCU_Rear_Sensors_4: 8 VCU
  SG_ Rear_A13 : 0|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A14 : 16|16@1+ (0.01,0) [0|5] "V" Vector__XXX
  SG_ Rear_A15 : 32|16@1+ (0.01,0) [0|5] "V" Vector__XXX
@@ -323,25 +323,25 @@ BO_ 2023 VCU_APPS_AUTOCALIBRATE: 8 DEBUG
  SG_ set_min : 0|8@1+ (1,0) [0|1] "" Vector__XXX
  SG_ set_max : 8|8@1+ (1,0) [0|1] "" Vector__XXX
 
-BO_ 2024 VCU_Front_IMU_1: 8 FRONT_ECU
+BO_ 2024 VCU_Front_IMU_1: 8 VCU
  SG_ Front_Accel_X : 0|16@1- (0.01,0) [0|0] "" Vector__XXX
  SG_ Front_Accel_Y : 16|16@1- (0.01,0) [0|0] "" Vector__XXX
  SG_ Front_Accel_Z : 32|16@1- (0.01,0) [0|0] "" Vector__XXX
 
-BO_ 2025 VCU_Front_IMU_2: 8 FRONT_ECU
- SG_ Front_Gyro_X : 0|16@1- (0.01,0) [0|0] "" Vector__XXX
- SG_ Front_Gyro_Y : 16|16@1- (0.01,0) [0|0] "" Vector__XXX
- SG_ Front_Gyro_Z : 32|16@1- (0.01,0) [0|0] "" Vector__XXX
+BO_ 2025 VCU_Front_IMU_2: 8 VCU
+ SG_ Front_Gyro_X : 0|16@1- (1,0) [0|0] "" Vector__XXX
+ SG_ Front_Gyro_Y : 16|16@1- (1,0) [0|0] "" Vector__XXX
+ SG_ Front_Gyro_Z : 32|16@1- (1,0) [0|0] "" Vector__XXX
 
-BO_ 2026 VCU_Rear_IMU_1: 8 REAR_ECU
- SG_ Rear_Accel_X : 0|16@1- (0.01,0) [0|0] "" Vector__XXX
- SG_ Rear_Accel_Z : 32|16@1- (0.01,0) [0|0] "" Vector__XXX
- SG_ Rear_Accel_Y : 16|16@1- (0.01,0) [0|0] "" Vector__XXX
+BO_ 2026 VCU_Rear_IMU_1: 8 VCU
+ SG_ Rear_Accel_X : 0|16@1+ (0.01,0) [0|0] "" Vector__XXX
+ SG_ Rear_Accel_Z : 32|16@1+ (0.01,0) [0|0] "" Vector__XXX
+ SG_ Rear_Accel_Y : 16|16@1+ (0.01,0) [0|0] "" Vector__XXX
 
-BO_ 2027 VCU_Rear_IMU_2: 8 REAR_ECU
- SG_ Rear_Gyro_X : 0|16@1- (0.01,0) [0|0] "" Vector__XXX
- SG_ Rear_Gyro_Y : 16|16@1- (0.01,0) [0|0] "" Vector__XXX
- SG_ Rear_Gyro_Z : 32|16@1- (0.01,0) [0|0] "" Vector__XXX
+BO_ 2027 VCU_Rear_IMU_2: 8 VCU
+ SG_ Rear_Gyro_X : 0|16@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Rear_Gyro_Y : 16|16@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Rear_Gyro_Z : 32|16@1+ (1,0) [0|0] "" Vector__XXX
 
 BO_ 1200 BASE_STATION_ALIVE: 8 BASESTATION
 
@@ -420,44 +420,44 @@ BO_ 1012 MOBO_M1T5: 8 MOBO
  SG_ M1_Therm20 : 48|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
 
 BO_ 1013 MOBO_M2V1: 8 MOBO
- SG_ M2_Cell1 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell2 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell3 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell4 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M2_Cell1 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell2 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell3 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell4 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1014 MOBO_M2V2: 8 MOBO
- SG_ M2_Cell5 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell6 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell7 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell8 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M2_Cell5 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell6 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell7 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell8 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1015 MOBO_M2V3: 8 MOBO
- SG_ M2_Cell9 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell10 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell11 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell12 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M2_Cell9 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell10 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell11 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell12 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1016 MOBO_M2V4: 8 MOBO
- SG_ M2_Cell13 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell14 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell15 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell16 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M2_Cell13 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell14 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell15 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell16 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1017 MOBO_M2V5: 8 MOBO
- SG_ M2_Cell17 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell18 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell19 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell20 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M2_Cell17 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell18 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell19 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell20 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1018 MOBO_M2V6: 8 MOBO
- SG_ M2_Cell21 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell22 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell23 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell24 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M2_Cell21 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell22 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell23 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell24 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1019 MOBO_M2V7: 8 MOBO
- SG_ M2_Cell25 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M2_Cell26 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M2_Cell25 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M2_Cell26 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1020 MOBO_M2T1: 8 MOBO
  SG_ M2_Therm1 : 0|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
@@ -490,44 +490,44 @@ BO_ 1024 MOBO_M2T5: 8 MOBO
  SG_ M2_Therm20 : 48|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
 
 BO_ 1025 MOBO_M3V1: 8 MOBO
- SG_ M3_Cell1 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell2 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell3 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell4 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M3_Cell1 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell2 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell3 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell4 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1026 MOBO_M3V2: 8 MOBO
- SG_ M3_Cell5 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell6 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell7 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell8 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M3_Cell5 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell6 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell7 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell8 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1027 MOBO_M3V3: 8 MOBO
- SG_ M3_Cell9 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell10 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell11 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell12 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M3_Cell9 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell10 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell11 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell12 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1028 MOBO_M3V4: 8 MOBO
- SG_ M3_Cell13 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell14 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell15 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell16 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M3_Cell13 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell14 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell15 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell16 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1029 MOBO_M3V5: 8 MOBO
- SG_ M3_Cell17 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell18 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell19 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell20 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M3_Cell17 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell18 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell19 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell20 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1030 MOBO_M3V6: 8 MOBO
- SG_ M3_Cell21 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell22 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell23 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell24 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M3_Cell21 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell22 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell23 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell24 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1031 MOBO_M3V7: 8 MOBO
- SG_ M3_Cell25 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M3_Cell26 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M3_Cell25 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M3_Cell26 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1032 MOBO_M3T1: 8 MOBO
  SG_ M3_Therm1 : 0|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
@@ -560,44 +560,44 @@ BO_ 1036 MOBO_M3T5: 8 MOBO
  SG_ M3_Therm20 : 48|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
 
 BO_ 1037 MOBO_M4V1: 8 MOBO
- SG_ M4_Cell1 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell2 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell3 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell4 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M4_Cell1 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell2 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell3 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell4 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1038 MOBO_M4V2: 8 MOBO
- SG_ M4_Cell5 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell6 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell7 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell8 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M4_Cell5 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell6 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell7 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell8 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1039 MOBO_M4V3: 8 MOBO
- SG_ M4_Cell9 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell10 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell11 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell12 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M4_Cell9 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell10 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell11 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell12 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1040 MOBO_M4V4: 8 MOBO
- SG_ M4_Cell13 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell14 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell15 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell16 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M4_Cell13 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell14 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell15 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell16 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1041 MOBO_M4V5: 8 MOBO
- SG_ M4_Cell17 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell18 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell19 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell20 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M4_Cell17 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell18 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell19 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell20 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1042 MOBO_M4V6: 8 MOBO
- SG_ M4_Cell21 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell22 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell23 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell24 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M4_Cell21 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell22 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell23 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell24 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1043 MOBO_M4V7: 8 MOBO
- SG_ M4_Cell25 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M4_Cell26 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M4_Cell25 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M4_Cell26 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1044 MOBO_M4T1: 8 MOBO
  SG_ M4_Therm1 : 0|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
@@ -630,44 +630,44 @@ BO_ 1048 MOBO_M4T5: 8 MOBO
  SG_ M4_Therm20 : 48|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
 
 BO_ 1049 MOBO_M5V1: 8 MOBO
- SG_ M5_Cell1 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell2 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell3 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell4 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M5_Cell1 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell2 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell3 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell4 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1050 MOBO_M5V2: 8 MOBO
- SG_ M5_Cell5 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell6 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell7 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell8 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M5_Cell5 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell6 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell7 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell8 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1051 MOBO_M5V3: 8 MOBO
- SG_ M5_Cell9 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell10 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell11 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell12 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M5_Cell9 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell10 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell11 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell12 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1052 MOBO_M5V4: 8 MOBO
- SG_ M5_Cell13 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell14 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell15 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell16 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M5_Cell13 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell14 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell15 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell16 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1053 MOBO_M5V5: 8 MOBO
- SG_ M5_Cell17 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell18 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell19 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell20 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M5_Cell17 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell18 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell19 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell20 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1054 MOBO_M5V6: 8 MOBO
- SG_ M5_Cell21 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell22 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell23 : 32|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell24 : 48|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M5_Cell21 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell22 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell23 : 32|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell24 : 48|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1055 MOBO_M5V7: 8 MOBO
- SG_ M5_Cell25 : 0|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
- SG_ M5_Cell26 : 16|16@1+ (0.0001,0) [0|6.5535] "" Vector__XXX
+ SG_ M5_Cell25 : 0|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
+ SG_ M5_Cell26 : 16|16@1+ (0.0001,0) [0|6.5535] ""  Vector__XXX
 
 BO_ 1056 MOBO_M5T1: 8 MOBO
  SG_ M5_Therm1 : 0|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
@@ -895,6 +895,6 @@ VAL_ 170 INV_Limit_Stall_Burst_Model 0 "Not Limiting" 1 "Limiting" ;
 VAL_ 170 INV_Burst_Model_Mode 0 "Stall" 1 "High Speed" ;
 VAL_ 2000 sensorPlausibility 0 "OK" 1 "Plausability Fault" ;
 VAL_ 2002 State 0 "START" 1 "PRECHARGE_ENABLE" 2 "PRECHARGE_OK" 3 "STARTUP_DELAY" 4 "DRIVE" 5 "PRECHARGE_ERROR" 6 "DEVICE_FAULT" ;
-VAL_ 103 DRS_Request 1 "Open" 0 "Closed" ;
 VAL_ 1061 BMS_State 1 "Idle" 2 "Precharge" 3 "HVActive" 4 "Charging" 5 "Balancing" 6 "Balance Complete" 7 "Fault" ;
+VAL_ 103 DRS_Request 1 "Open" 0 "Closed" ;
 

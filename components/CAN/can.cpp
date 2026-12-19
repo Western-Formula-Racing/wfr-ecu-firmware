@@ -10,15 +10,38 @@ static const char* TAG = "CAN";
 
 static CanStack gCanStack;
 
+// Send a message and log if it fails. Logs are rate-limited so a dead bus doesn't flood the console.
+template <typename T>
+static void canSend(const T& msg){
+  static uint32_t failCount = 0;
+  CanError err = gCanStack.can().send(msg);
+  if(err != CanError::Ok){
+    if((failCount++ % 100) == 0){
+      ESP_LOGE(TAG, "CAN send failed (err=%d, %lu total)", static_cast<int>(err), (unsigned long)failCount);
+    }
+  }
+}
+
 bool can_init(void){
   CanStackConfig config;
   config.platform     = CanPlatform::EspTwai;
-  config.module       = CanModule::MODULE_ECU;  // identity of THIS node (must match ownership.yaml)
+  if(isFrontEcu){
+    config.module       = CanModule::MODULE_FRONT_ECU;  // identity of THIS node (must match ownership.yaml)
+  } else{
+    config.module       = CanModule::MODULE_REAR_ECU;  // identity of THIS node (must match ownership.yaml)
+  }
   config.txPin        = PIN_CAN_TX;
   config.rxPin        = PIN_CAN_RX;
   config.bitrate      = CAN_BITRATE;
   config.rxQueueDepth = CAN_RX_QUEUE_DEPTH;
-
+  //filter important to recieve messages
+  if(isFrontEcu){
+    config.rxFilter.add(CanMessageId::CAN_MSG_MOBO_PACKSTATUS);
+    config.rxFilter.add(CanMessageId::CAN_MSG_VCU_APPS_AUTOCALIBRATE);
+    config.rxFilter.add(CanMessageId::CAN_MSG_VCU_APPS_CALIBRATION);
+  } else{
+    config.rxFilter.add(CanMessageId::CAN_MSG_VCU_PDM_REAR_CMD);
+  }
   gCanStack = CanStack::create(config);
   if(!gCanStack.isValid()){
     ESP_LOGE(TAG, "Failed to create CAN stack");
@@ -75,6 +98,7 @@ void canRxTask(void* pvParameters){
           canHsdData.rear_hsd[5] = state->vCUPDMRearCmd.rearCmdHSD6;
           canHsdData.rear_hsd[6] = state->vCUPDMRearCmd.rearCmdHSD7;
           canHsdData.rear_hsd[7] = state->vCUPDMRearCmd.rearCmdHSD8;
+          setHsdData(canHsdData);
         }
       }
     }
@@ -101,6 +125,7 @@ void canTxTask(void* pvParameters){
         invCommandmsg.vCUINVInverterDischarge = 0;
         invCommandmsg.vCUINVSpeedModeEnable = 0;
         invCommandmsg.vCUINVTorqueLimitCommand = TORQUE_LIMIT_NM;
+        canSend(invCommandmsg);
       }
     }
     if(count%10 == 0){
@@ -112,23 +137,23 @@ void canTxTask(void* pvParameters){
           fimu1msg.frontAccelX = canImuData.accelX;
           fimu1msg.frontAccelY = canImuData.accelY;
           fimu1msg.frontAccelZ = canImuData.accelZ;
-          gCanStack.can().send(fimu1msg);
+          canSend(fimu1msg);
           VCUFrontIMU2Message fimu2msg{};
           fimu2msg.frontGyroX = canImuData.gyroX;
           fimu2msg.frontGyroY = canImuData.gyroY;
           fimu2msg.frontGyroZ = canImuData.gyroZ;
-          gCanStack.can().send(fimu2msg);
+          canSend(fimu2msg);
         } else{
           VCURearIMU1Message rimu1msg{};
           rimu1msg.rearAccelX = canImuData.accelX;
           rimu1msg.rearAccelY = canImuData.accelY;
           rimu1msg.rearAccelZ = canImuData.accelZ;
-          gCanStack.can().send(rimu1msg);
+          canSend(rimu1msg);
           VCURearIMU2Message rimu2msg{};
           rimu2msg.rearGyroX = canImuData.gyroX;
           rimu2msg.rearGyroY = canImuData.gyroY;
           rimu2msg.rearGyroZ = canImuData.gyroZ;
-          gCanStack.can().send(rimu2msg);
+          canSend(rimu2msg);
         }
       }
       //copy ADC Data
@@ -152,10 +177,10 @@ void canTxTask(void* pvParameters){
           fs3msg.frontA12 = canAdcData.adcVoltages[11];
           fs4msg.frontA13 = canAdcData.adcVoltages[12];
           fs4msg.frontA14 = canAdcData.adcVoltages[13];
-          gCanStack.can().send(fs1msg);
-          gCanStack.can().send(fs2msg);
-          gCanStack.can().send(fs3msg);
-          gCanStack.can().send(fs4msg);
+          canSend(fs1msg);
+          canSend(fs2msg);
+          canSend(fs3msg);
+          canSend(fs4msg);
         } else{
           VCURearSensors1Message rs1msg{};
           VCURearSensors2Message rs2msg{};
@@ -175,10 +200,10 @@ void canTxTask(void* pvParameters){
           rs3msg.rearA12 = canAdcData.adcVoltages[11];
           rs4msg.rearA13 = canAdcData.adcVoltages[12];
           rs4msg.rearA14 = canAdcData.adcVoltages[13];
-          gCanStack.can().send(rs1msg);
-          gCanStack.can().send(rs2msg);
-          gCanStack.can().send(rs3msg);
-          gCanStack.can().send(rs4msg);
+          canSend(rs1msg);
+          canSend(rs2msg);
+          canSend(rs3msg);
+          canSend(rs4msg);
         }
       }
       if(getHsdData(&canHsdData) && isFrontEcu){
@@ -191,11 +216,24 @@ void canTxTask(void* pvParameters){
         rearhsdcommand.rearCmdHSD6 = canHsdData.rear_hsd[5];
         rearhsdcommand.rearCmdHSD7 = canHsdData.rear_hsd[6];
         rearhsdcommand.rearCmdHSD8 = canHsdData.rear_hsd[7];
-        gCanStack.can().send(rearhsdcommand);
+        canSend(rearhsdcommand);
       }
     }
     if(count >= 100) count = 0;
     vTaskDelayUntil(&previous_wake, pdMS_TO_TICKS(TASK_INTERVAL_CAN_TX));
+  }
+}
+
+void can_rx_cb(const CanFrame& frame, void* ctx){
+  const MessageDefinition* def = getMessageDefinitionByCanId(frame.id);
+  if(def == nullptr) return;
+  switch(def->msg){
+    case CanMessageId::CAN_MSG_VCU_APPS_AUTOCALIBRATE : {
+      VCUAPPSAUTOCALIBRATEMessage msg{};
+    }
+    default:{
+
+    }
   }
 }
 

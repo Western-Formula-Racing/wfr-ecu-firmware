@@ -3,6 +3,10 @@
 #include "peripheral_drivers.h"
 #include "config.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct{
 
 } rtcData_t;
@@ -101,3 +105,7 @@ bool getImuData(imuData_t* data);
 
 bool setEcuState(ecuState_t state);
 bool getEcuState(ecuState_t* state);
+
+#ifdef __cplusplus
+}
+#endif

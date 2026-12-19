@@ -26,8 +26,59 @@ CanError CanInterface::sendRaw(CanMessageId msg, const CanFrame& frame) {
     return CanError::Ok;
 }
 
+bool CanInterface::frameAcceptedLocked(const CanFrame& frame) const {
+    if (!filterActive_) {
+        return true;
+    }
+    for (std::size_t i = 0; i < kMessageRegistrySize; i++) {
+        if (kMessageRegistry[i].canId == frame.id &&
+            kMessageRegistry[i].extended == frame.extended) {
+            return accept_[i];
+        }
+    }
+    return false;   // not in the DBC at all
+}
+
+void CanInterface::setRxFilter(const CanMessageId* msgs, std::size_t count) {
+    mutex_.lock();
+    for (std::size_t i = 0; i < kMessageRegistrySize; i++) {
+        accept_[i] = false;
+    }
+    filterActive_ = (msgs != nullptr && count > 0);
+    if (filterActive_) {
+        for (std::size_t n = 0; n < count; n++) {
+            for (std::size_t i = 0; i < kMessageRegistrySize; i++) {
+                if (kMessageRegistry[i].msg == msgs[n]) {
+                    accept_[i] = true;
+                    break;
+                }
+            }
+        }
+    }
+    mutex_.unlock();
+}
+
+void CanInterface::clearRxFilter() {
+    setRxFilter(nullptr, 0);
+}
+
+void CanInterface::setRxCallback(CanRxCallback cb, void* userCtx) {
+    mutex_.lock();
+    rxCallback_ = cb;
+    rxCallbackCtx_ = userCtx;
+    mutex_.unlock();
+}
+
 bool CanInterface::receiveRaw(CanFrame& frame, uint32_t timeoutMs) {
-    return driver_.receive(frame, timeoutMs);
+    if (!driver_.receive(frame, timeoutMs)) {
+        return false;
+    }
+
+    mutex_.lock();
+    const bool accepted = frameAcceptedLocked(frame);
+    mutex_.unlock();
+
+    return accepted;
 }
 
 bool CanInterface::receiveAnyAndUpdate(uint32_t timeoutMs) {
@@ -39,8 +90,19 @@ bool CanInterface::receiveAnyAndUpdate(uint32_t timeoutMs) {
     const uint32_t now = clock_.nowMs();   // ← replaces the direct esp_timer call
 
     mutex_.lock();
+    if (!frameAcceptedLocked(frame)) {
+        mutex_.unlock();
+        return false;
+    }
     const bool updated = updateStateCacheFromFrame(frame, cache_, now);
+    const CanRxCallback cb = rxCallback_;
+    void* const cbCtx = rxCallbackCtx_;
     mutex_.unlock();
+
+    // Run the callback with no lock held, so it may call snapshot() or send().
+    if (updated && cb != nullptr) {
+        cb(frame, cbCtx);
+    }
 
     return updated;
 }

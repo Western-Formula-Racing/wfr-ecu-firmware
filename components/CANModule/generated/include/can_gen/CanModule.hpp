@@ -18,9 +18,11 @@ enum class CanModule : uint8_t {
     MODULE_BMS,
     MODULE_ECU,
     MODULE_ELCON,
+    MODULE_FRONT_ECU,
     MODULE_INV,
     MODULE_MOBO,
     MODULE_ORIONBMS,
+    MODULE_REAR_ECU,
     MODULE_SWIFT,
     MODULE_UNKNOWN,
 };

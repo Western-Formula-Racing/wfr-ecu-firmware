@@ -16,7 +16,7 @@ void i2c_init(){
   ESP_ERROR_CHECK(i2c_new_master_bus(&cfg, &i2c_handle));
   // Two devices on I2C, the GPIO expander/HSD, and the real-time clock
   i2c_device_config_t rtc_cfg = {
-    .dev_addr_length = 7,
+    .dev_addr_length = I2C_ADDR_BIT_LEN_7,
     .device_address = 0b1101000,
     .scl_speed_hz = 100 * 1000,
   };

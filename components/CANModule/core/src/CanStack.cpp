@@ -119,6 +119,18 @@ const CanInterface& CanStack::can() const {
     return *can_;
 }
 
+ICanDriver& CanStack::driver() {
+    return *driver_;
+}
+
+const ICanDriver& CanStack::driver() const {
+    return *driver_;
+}
+
+void* CanStack::nativeHandle() const {
+    return nativeHandle_;
+}
+
 const CanStackConfig& CanStack::config() const {
     return config_;
 }

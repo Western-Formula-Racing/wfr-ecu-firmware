@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 #include "can/CanError.hpp"
@@ -12,6 +13,18 @@
 #include "can_gen/CanMessageTraits.hpp"
 #include "can_gen/CanStateCache.hpp"
 #include "can_gen/CanStateCacheUpdate.hpp"
+#include "can_gen/CanRegistry.hpp"
+
+/**
+ * @brief Called for every received frame that passed the RX filter and was
+ *        decoded into the state cache.
+ *
+ * Runs in the context of the task that calls receiveAnyAndUpdate() (the RX
+ * task), after the cache has been updated and with no CAN lock held. It is not
+ * an ISR, so it may use mutexes and the ecudata setters, but keep it short:
+ * the next frame is not read until it returns.
+ */
+using CanRxCallback = void (*)(const CanFrame& frame, void* userCtx);
 
 
 /**
@@ -74,6 +87,28 @@ public:
     CanStateCache snapshot() const;
 
     /**
+     * @brief Only accept the listed messages; every other received frame is dropped.
+     *
+     * Dropped frames are not decoded, do not touch the state cache and do not
+     * trigger the RX callback. receiveAnyAndUpdate() and receiveRaw() return
+     * false for them. Frames that are not in the DBC registry are also dropped.
+     * Messages missing from the registry are ignored. count == 0 clears the filter.
+     * Safe to call at any time (takes the CAN mutex).
+     */
+    void setRxFilter(const CanMessageId* msgs, std::size_t count);
+
+    /// Accept all frames again.
+    void clearRxFilter();
+
+    /**
+     * @brief Registers a function to run on every accepted, decoded frame.
+     *
+     * Pass nullptr to remove it. Only one callback is held; a second call
+     * replaces the first. See CanRxCallback for the calling context.
+     */
+    void setRxCallback(CanRxCallback cb, void* userCtx = nullptr);
+
+    /**
      * @brief Sends a typed CAN message.
      *
      * Uses the generated traits for the message type to encode the message,
@@ -91,9 +126,17 @@ public:
     }
 
 private:
+    // Caller must hold mutex_.
+    bool frameAcceptedLocked(const CanFrame& frame) const;
+
     ICanDriver&   driver_;
     ICanMutex&    mutex_;
     IClock&     clock_;
     CanModule     thisModule_;
     CanStateCache cache_;
+
+    bool          filterActive_ = false;
+    bool          accept_[kMessageRegistrySize] = {};   // indexed like kMessageRegistry
+    CanRxCallback rxCallback_ = nullptr;
+    void*         rxCallbackCtx_ = nullptr;
 };

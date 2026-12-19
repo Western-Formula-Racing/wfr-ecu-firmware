@@ -8,4 +8,5 @@
 #include "can_gen/CanStateCache.hpp"
 #include "can_gen/CanModule.hpp"
 #include "can_gen/CanCodec.hpp"
+#include "can_platform/TwaiDriver.hpp"
 #include "can_platform/TwaiStackFactory.hpp"

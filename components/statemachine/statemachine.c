@@ -117,4 +117,14 @@ void stateTask(void* pvParameters){
   }
 }
 
+void startStateTask(void){
+  BaseType_t ok = xTaskCreate(stateTask,
+              "state_task",
+              4096,
+              NULL,
+              configMAX_PRIORITIES - STATETASK_PRIORITY,
+              NULL);
+  ESP_ERROR_CHECK(ok == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
+}
+
 

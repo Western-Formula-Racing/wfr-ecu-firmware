@@ -1,8 +1,10 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 #include "can/CanPlatform.hpp"
+#include "can_gen/CanMessageId.hpp"
 #include "can_gen/CanModule.hpp"
 
 /**
@@ -13,7 +15,11 @@
  */
 struct EspTwaiOptions {
     uint32_t txQueueDepth = 5;
-    uint32_t failRetryCount = 1;
+
+    /// -1: retransmit until sent (standard CAN). Any other value makes the
+    /// ESP32-S3 send single-shot: no retry after a bus error or lost
+    /// arbitration, so frames that collide with a lower ID are dropped.
+    int8_t failRetryCount = -1;
 
     int busOffIndicatorPin = -1;
     int quantaClockOutPin = -1;
@@ -25,6 +31,29 @@ struct EspTwaiOptions {
     bool enableLoopback   = false; ///< Controller receives its own frames
     bool enableListenOnly = false; ///< No TX or ACK, monitor only
     bool noReceiveRtr     = false; ///< Don't receive remote frames
+};
+
+/**
+ * @brief Whitelist of messages this node wants to receive.
+ *
+ * An empty filter (count == 0) accepts every frame. Once at least one message
+ * is added, any frame that does not match a listed message (by CAN ID and
+ * frame type) is dropped, including frames that are not in the DBC at all.
+ */
+struct CanRxFilter {
+    static constexpr std::size_t kMaxEntries = 64;
+
+    CanMessageId ids[kMaxEntries] = {};
+    std::size_t count = 0;
+
+    /// @return false if the filter is full.
+    bool add(CanMessageId msg) {
+        if (count >= kMaxEntries) {
+            return false;
+        }
+        ids[count++] = msg;
+        return true;
+    }
 };
 
 /**
@@ -42,6 +71,9 @@ struct CanStackConfig {
 
     uint32_t bitrate = 500000;
     uint32_t rxQueueDepth = 32;
+
+    /// Receive whitelist, applied at stack creation. Empty = accept everything.
+    CanRxFilter rxFilter{};
 
     EspTwaiOptions espidf{};
 };
